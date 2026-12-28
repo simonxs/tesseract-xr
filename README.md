@@ -4,7 +4,7 @@
 
 An interactive way to explore the fourth dimension on the **Meta Quest 3 in AR (passthrough) mode**, built with WebXR and three.js. You turn 4D shapes with rotary knobs in the 6 planes of 4D space, see them in a **multi-view projection** like an engineering drawing, and can **unfold** the tesseract the way you unfold a cube.
 
-Version 5 · October 2026 · Live: https://tesseract-xr.okercode.de
+Version 6 · December 2026 · Live: https://tesseract-xr.okercode.de
 
 A non-commercial project driven by academic curiosity: how can the fourth dimension be made tangible? The visualizations are meant for learning and understanding.
 
@@ -14,6 +14,7 @@ A non-commercial project driven by academic curiosity: how can the fourth dimens
 
 | Version | Contents |
 |---|---|
+| 6 | Slider “shift along W”: moves the shape along W without turning it |
 | 5 | Shape shelf with miniatures in compartments (the desk is now for controls only), new shapes: 16-cell, 24-cell, duoprism, Klein bottle |
 | 4 | New shape: wormhole (embedding diagram) |
 | 3 | English version (picked from the browser language, switchable), new shape order: 3D cube, 4D cube, 3D sphere, 4D sphere, 3D car; three.js served locally (no third-party requests), legal links, MIT license |
@@ -56,6 +57,18 @@ Shapes are picked on the **shelf** to the left: a small cabinet with one board p
 | Wormhole | ✓ | ✓ | – | Curved space as an embedding diagram: the side views show the familiar funnel, the perspective center shows both sides as nested shells |
 
 **About the wormhole:** it is an *embedding diagram* of an Ellis wormhole. A curved 3D space is drawn as a hypersurface in 4D, with each spherical shell of radius r at w = ±b·arcosh(r/b). Here W is only an auxiliary dimension that makes the curvature visible; it is not a direction you could travel in. The two sheets (teal and orange) are the two sides, joined at the gold throat. In the side views W takes the place of a spatial axis, and the shells stack up into the funnel known from textbooks.
+
+### Shift along W
+
+The slider at the bottom right of the desk moves the shape along W without turning it (range −3 to +2, it snaps at 0). The three kinds of view react differently to the same movement:
+
+| View | Reaction |
+|---|---|
+| orthographic center (“without W”) | nothing changes, w is simply dropped |
+| perspective center | the shape is scaled uniformly by d / (d − w); the status line shows the factor |
+| side views | the shape slides along the axis that W replaces there |
+
+The rotation matrix does not change, because a shift is not a rotation. This also explains the cube within a cube: the inner and outer cubes are the same size and only sit at w = −1 and w = +1.
 
 ### Unfold
 
@@ -123,6 +136,7 @@ The knob angles show how far each knob was turned. **Only the matrix describes t
 | rotate in a plane | point at a knob, hold trigger or grip, **twist your wrist** like a dial; or thumbstick left/right |
 | unfold | same on the fold knob; half a turn to the right = fully open |
 | pick shape / view | point at a header field + trigger |
+| shift along W | point at the slider, hold the trigger and move the ray left/right |
 | button | point at it + trigger |
 | mark / unmark vertex | point at a vertex + trigger |
 | move and turn the setup | hold trigger or grip in empty space and move your hand |
@@ -150,6 +164,7 @@ Drag a knob with the mouse, click a vertex, drag the background to look around, 
 | ← → | turn the active plane by 5°; in unfold mode fold by 5 % |
 | Space | auto-rotate / auto-fold |
 | P | center perspective/orthographic |
+| Page Up / Page Down | shift along W by 0.1 |
 | R | reset |
 | C | clear selection |
 

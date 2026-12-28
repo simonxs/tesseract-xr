@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { KNOB_GAIN, MOUSE_KNOB_GAIN } from '../config.js';
 import { Manipulator } from './manipulator.js';
 import { SHAPES } from '../shapes/index.js';
+import { t as T } from '../i18n.js';
 
 class Pointer {
   constructor(kind) {
@@ -110,6 +111,7 @@ export class Interaction {
     }, { capture: true });
     el.addEventListener('pointermove', (e) => {
       setNdc(e);
+      if (m.grab?.type === 'slider') this.pult.slideTo(m.ray);
       if (m.grab?.type === 'knob') {
         this.turnKnob(m.grab.plane, (e.clientX - m.lastX) * MOUSE_KNOB_GAIN);
         m.lastX = e.clientX;
@@ -129,6 +131,10 @@ export class Interaction {
         const sign = e.key === 'ArrowRight' ? 1 : -1;
         if (s.viewMode === 'unfold') s.turnFold(sign * 0.05);
         else s.turn(s.activePlane ?? 2, (sign * 5 * Math.PI) / 180);
+        e.preventDefault();
+      }
+      else if (e.key === 'PageUp' || e.key === 'PageDown') {
+        s.setWShift(s.wShift + (e.key === 'PageUp' ? 0.1 : -0.1));
         e.preventDefault();
       }
       else if (e.key === 's') {
@@ -171,6 +177,11 @@ export class Interaction {
       s.turning = t.plane;
       if (t.plane !== 'fold') s.activePlane = t.plane;
       s.bump();
+    } else if (t.type === 'slider') {
+      if (t.enabled === false) { s.flash(T('st.sliderOff')); return; }
+      p.grab = { type: 'slider' };
+      s.turning = 'shift';
+      this.pult.slideTo(p.ray);
     } else if (t.type === 'shelf') {
       s.setShape(t.id);
     } else if (t.type === 'button' || t.type === 'chip') {
@@ -182,7 +193,7 @@ export class Interaction {
 
   release(p) {
     const s = this.state;
-    if (p.grab?.type === 'knob') s.turning = null;
+    if (p.grab?.type === 'knob' || p.grab?.type === 'slider') s.turning = null;
     if (p.grab?.type === 'setup') {
       this.manip.remove(p);
       s.grabbingSetup = this.manip.count > 0;
@@ -201,7 +212,10 @@ export class Interaction {
       if (p.kind === 'mouse' && xr) continue;
       if (p.kind === 'xr') p.updateFromSpace();
 
-      p.hover = p.grab?.type === 'knob' ? { type: 'knob', plane: p.grab.plane } : p.grab ? null : this.pick(p);
+      if (p.grab?.type === 'slider') this.pult.slideTo(p.ray);
+      p.hover = p.grab?.type === 'knob' ? { type: 'knob', plane: p.grab.plane }
+        : p.grab?.type === 'slider' ? { type: 'slider' }
+        : p.grab ? null : this.pick(p);
       if (p.hover && (!this.hover || p.handedness === 'right')) this.hover = p.hover;
 
       if (p.kind === 'xr') {

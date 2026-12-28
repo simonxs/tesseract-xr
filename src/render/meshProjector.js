@@ -26,12 +26,13 @@ export class MeshProjector {
     this._o = new THREE.Vector3();
   }
 
-  /** project(r4, outVector3) */
-  update(M, project) {
+  /** project(r4, outVector3); wShift = Verschiebung entlang W nach der Drehung */
+  update(M, project, wShift = 0) {
     const b = this.base, p = this.pos, v = this._v, r = this._r, o = this._o;
     for (let i = 0; i < this.n; i++) {
       v[0] = b[3 * i]; v[1] = b[3 * i + 1]; v[2] = b[3 * i + 2]; v[3] = 0;
       applyMat(M, v, r);
+      r[3] += wShift;
       project(r, o);
       p[3 * i] = o.x; p[3 * i + 1] = o.y; p[3 * i + 2] = o.z;
     }

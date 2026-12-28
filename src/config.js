@@ -33,6 +33,10 @@ export const PERSP_DIST = 4;
 export const PERSP_MIN = 2.6;
 export const PERSP_MAX = 9;
 
+// Verschiebung entlang W (Schieber am Pult), ohne Drehung
+export const W_SHIFT_MIN = -3;
+export const W_SHIFT_MAX = 2;
+
 // Kanten als 4-kantige Leisten ('beam') oder runde Rohre ('tube')
 export const EDGE_STYLE = 'beam';
 

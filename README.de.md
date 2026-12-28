@@ -4,7 +4,7 @@
 
 Interaktive Darstellung der vierten Dimension für die **Meta Quest 3 im AR-Modus (Passthrough)**, gebaut mit WebXR und three.js. Man dreht 4D-Formen mit Drehknöpfen in den 6 Ebenen des 4D-Raums, sieht sie in einer **Rissansicht** wie auf einem Bauplan und kann den Tesseract wie einen Würfel **aufklappen**.
 
-Version 5 · Stand Oktober 2026 · Live: https://tesseract-xr.okercode.de
+Version 6 · Stand Dezember 2026 · Live: https://tesseract-xr.okercode.de
 
 Ein nicht-kommerzielles Projekt aus akademischem Interesse: Wie lässt sich die vierte Dimension anschaulich machen? Die Darstellungen dienen dem Lernen und Verstehen.
 
@@ -14,6 +14,7 @@ Ein nicht-kommerzielles Projekt aus akademischem Interesse: Wie lässt sich die 
 
 | Version | Inhalt |
 |---|---|
+| 6 | Schieber „Verschiebung in W“: verschiebt die Form entlang W, ohne sie zu drehen |
 | 5 | Formen-Regal mit Modellen in Fächern (das Pult dient nur noch der Steuerung), neue Formen: 16-Zeller, 24-Zeller, Duoprisma, Kleinsche Flasche |
 | 4 | Neue Form: Wurmloch (Einbettungsdiagramm) |
 | 3 | Englische Sprachversion (automatisch nach Browsersprache, umschaltbar), neue Reihenfolge der Formen: 3D-Würfel, 4D-Würfel, 3D-Kugel, 4D-Kugel, 3D-Auto; three.js lokal ausgeliefert (keine Anfragen an Dritte), Impressum-/Datenschutz-Links, MIT-Lizenz |
@@ -61,6 +62,18 @@ Formen wählt man im **Regal** links: ein kleiner Schrank mit einem Boden pro Gr
 ### Kanten als Leisten
 
 Kanten sind 4-kantige Leisten statt runder Rohre. Jede Leiste ist so gedreht, dass eine flache Seite vom Mittelpunkt ihrer Ansicht weg zeigt. Dadurch wirken die verzerrten Würfel wie Rahmen, und das Licht fällt auf jede Seite anders. Umschalten in `config.js`: `EDGE_STYLE = 'beam' | 'tube'`.
+
+### Verschiebung in W
+
+Der Schieber unten rechts am Pult verschiebt die Form entlang W, ohne sie zu drehen (Bereich −3 bis +2, rastet bei 0 ein). Die drei Arten von Ansicht reagieren auf dieselbe Bewegung ganz verschieden:
+
+| Ansicht | Reaktion |
+|---|---|
+| orthogonales Zentrum („ohne W“) | nichts ändert sich, w wird einfach weggelassen |
+| perspektivisches Zentrum | die Form wird gleichmäßig um d / (d − w) skaliert; die Statuszeile zeigt den Faktor |
+| Seitenansichten | die Form gleitet entlang der Achse, deren Platz W dort einnimmt |
+
+Die Drehmatrix ändert sich nicht, denn eine Verschiebung ist keine Drehung. Das erklärt auch den Würfel im Würfel: Innerer und äußerer Würfel sind gleich groß und liegen nur bei w = −1 und w = +1.
 
 ### Aufklappen
 
@@ -126,6 +139,7 @@ Die Knopfwinkel zeigen, wie weit an diesem Knopf gedreht wurde. Die **tatsächli
 | Ebene drehen | Strahl auf einen Knopf, Trigger oder Grip halten, **Handgelenk drehen** (wie ein Drehregler); alternativ Stick links/rechts |
 | Aufklappen | wie oben am Falt-Knopf; eine halbe Umdrehung nach rechts = ganz auf |
 | Form / Ansicht wählen | Strahl auf ein Feld der Kopfzeile + Trigger |
+| in W verschieben | Strahl auf den Schieber, Trigger halten und den Strahl nach links/rechts bewegen |
 | Schaltfläche | Strahl drauf + Trigger |
 | Ecke markieren / Markierung entfernen | Strahl auf Ecke + Trigger |
 | Aufbau verschieben und drehen | Trigger oder Grip im leeren Raum halten und Hand bewegen |
@@ -153,6 +167,7 @@ Knopf mit der Maus ziehen, Ecke klicken, Hintergrund ziehen zum Umsehen, Mausrad
 | ← → | aktive Ebene um 5° drehen, im Aufklapp-Modus 5 % falten |
 | Leertaste | Auto-Rotation / Auto-Falten |
 | P | Zentrum perspektivisch/orthogonal |
+| Bild ↑ / Bild ↓ | um 0,1 entlang W verschieben |
 | R | zurücksetzen |
 | C | Auswahl löschen |
 

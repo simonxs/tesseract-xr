@@ -94,6 +94,7 @@ export class ViewSet {
 
     for (let i = 0; i < V.length; i++) {
       const r = applyMat(M, V[i], this.rot[i]);
+      r[3] += state.wShift;
       projectCenter(r, blend, d, this.center[i]);
       if (riss) for (let a = 0; a < 3; a++) projectSide(r, a, this.side[a][i]).add(this.sideOffset[a]);
     }
@@ -128,10 +129,10 @@ export class ViewSet {
     for (const { view, p } of this.projectors) {
       p.mesh.visible = view === 0 || riss;
       if (!p.mesh.visible) continue;
-      if (view === 0) p.update(M, (r, o) => projectCenter(r, blend, d, o));
+      if (view === 0) p.update(M, (r, o) => projectCenter(r, blend, d, o), state.wShift);
       else {
         const a = view - 1, off = this.sideOffset[a];
-        p.update(M, (r, o) => projectSide(r, a, o).add(off));
+        p.update(M, (r, o) => projectSide(r, a, o).add(off), state.wShift);
       }
     }
 

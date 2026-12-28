@@ -45,7 +45,7 @@ export function orthonormalize(m) {
  * Die 4D-Kamera sitzt bei w = d und blickt Richtung −w. Bei w = 0 ist der Maßstab 1.
  */
 export function projectCenter(v, t, d, out) {
-  const f = 1 + t * (d / (d - v[3]) - 1);
+  const f = 1 + t * (d / Math.max(d - v[3], 0.25) - 1); // nicht hinter die 4D-Kamera
   out.set(v[0] * f, v[1] * f, v[2] * f);
   return out;
 }
@@ -59,7 +59,7 @@ export function projectSide(v, a, out) {
 
 /** Perspektivischer Faktor, z. B. für "dicker = näher in W" */
 export function nearness(w) {
-  return 1 + 0.25 * w; // w in [-2, 2] → 0.5 … 1.5
+  return Math.min(2, Math.max(0.35, 1 + 0.25 * w)); // w in [-2, 2] → 0.5 … 1.5, begrenzt
 }
 
 /** Zahl mit Vorzeichen im Format der Sprache: +0,71 (de) bzw. +0.71 (en) */

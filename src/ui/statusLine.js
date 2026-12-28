@@ -2,7 +2,7 @@
 
 import { PLANES, AXES, AXIS_CSS, ROLE_CSS } from '../config.js';
 import { t, DECIMAL } from '../i18n.js';
-import { fmtDeg } from '../core/math4d.js';
+import { fmtDeg, fmt } from '../core/math4d.js';
 import { SHAPE_BY_ID } from '../shapes/index.js';
 import { CanvasPanel, panelBg, richText, FONT, UI } from './canvasPanel.js';
 import { LID_PHASE } from '../render/unfold.js';
@@ -52,6 +52,17 @@ export class StatusLine {
       if (c < LID_PHASE) return [{ t: t('st.theLid') }, { t: t('st.lid'), c: ROLE_CSS.lid }, { t: t('st.foldsInto') }, W, { t: t('st.dir') }, pct];
       return [{ t: t('st.the') }, { t: t('st.walls'), c: ROLE_CSS.wall }, { t: t('st.foldInto') }, W, { t: t('st.dir') }, pct];
     }
+    if (state.lastControl === 'shift') {
+      // Faktor, um den die Perspektive eine Form an der Stelle w = Verschiebung vergrößert
+      const d = state.perspDist;
+      const f = d / Math.max(d - state.wShift, 0.25);
+      const num = (x) => x.toFixed(2).replace('.', DECIMAL);
+      return [
+        { t: t('st.shift') }, W, { t: `: ${fmt(state.wShift, 1)}`, c: UI.accent },
+        { t: `  ·  ${t('st.shiftOrtho')}`, c: UI.dim },
+        { t: `  ·  ${t('st.shiftPersp', { f: num(f) })}`, c: UI.dim },
+      ];
+    }
     if (state.activePlane != null) {
       const p = PLANES[state.activePlane];
       return [
@@ -84,6 +95,7 @@ export class StatusLine {
       if (hover.group === 'shape') return [{ t: t('st.shapeChip', { l: SHAPE_BY_ID[hover.id].label }), c: UI.dim }];
       return [{ t: t('st.viewChip', { l: t(`view.${hover.id}`) }), c: UI.dim }];
     }
+    if (hover?.type === 'slider') return [{ t: t(hover.enabled === false ? 'st.sliderOff' : 'st.sliderHover'), c: UI.dim }];
     if (hover?.type === 'shelf') return [{ t: t('st.shelf', { l: SHAPE_BY_ID[hover.id].label }), c: UI.dim }];
     if (hover?.type === 'button') return [{ t: t('st.button'), c: UI.dim }];
     if (state.viewMode === 'unfold') return [{ t: t('st.unfoldIdle'), c: UI.dim }];

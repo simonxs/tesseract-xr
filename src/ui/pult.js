@@ -6,8 +6,8 @@
 // Treffer werden über die UV-Koordinate auf der Fläche bestimmt.
 
 import * as THREE from 'three';
-import { PLANES, AXES, AXIS_COLORS, AXIS_CSS, VIEW_MODES, ROLE_COLORS } from '../config.js';
-import { fmtDeg } from '../core/math4d.js';
+import { PLANES, AXES, AXIS_COLORS, AXIS_CSS, VIEW_MODES, ROLE_COLORS, W_SHIFT_MIN, W_SHIFT_MAX } from '../config.js';
+import { fmtDeg, fmt } from '../core/math4d.js';
 import { CanvasPanel, panelBg, richText, FONT, UI } from './canvasPanel.js';
 import { t } from '../i18n.js';
 
@@ -24,6 +24,8 @@ const KNOBS = [
 const VIEW_CHIPS = VIEW_MODES.map((v, k) => ({ group: 'view', id: v.id, label: t(`view.${v.id}`), x: 150 + k * 228, y: 86, w: 220, h: 52 }));
 const CHIPS = VIEW_CHIPS;
 const BTN_X = 660, BTN_W = 332, BTN_H = 76;
+// Schieber für die Verschiebung entlang W (Trefferfläche; die Schiene liegt bei y + 30)
+const SLIDER = { x: 676, y: 584, w: 300, h: 60 };
 
 export class Pult {
   constructor(state) {
@@ -109,7 +111,25 @@ export class Pult {
     }
     for (const c of CHIPS) if (inRect(c)) return { ...base, type: 'chip', group: c.group, id: c.id, enabled: this.chipEnabled(c) };
     for (const b of this.buttons) if (inRect(b)) return { ...base, type: 'button', id: b.id, enabled: b.enabled?.() ?? true };
+    if (inRect(SLIDER)) return { ...base, type: 'slider', px, enabled: this.sliderEnabled() };
     return { ...base, type: 'panel' };
+  }
+
+  sliderEnabled() { return this.state.viewMode !== 'unfold'; }
+
+  /** Schieberwert an einer Pixelposition; rastet um 0 ein */
+  sliderValueAt(px) {
+    const u = Math.min(1, Math.max(0, (px - SLIDER.x) / SLIDER.w));
+    const v = W_SHIFT_MIN + u * (W_SHIFT_MAX - W_SHIFT_MIN);
+    return Math.abs(v) < 0.08 ? 0 : v;
+  }
+
+  /** Während der Schieber gehalten wird: Wert dort setzen, wo der Strahl das Pult trifft */
+  slideTo(ray) {
+    if (!this.sliderEnabled()) return;
+    this.raycaster.ray.copy(ray);
+    const h = this.raycaster.intersectObject(this.panel.mesh, false)[0];
+    if (h) this.state.setWShift(this.sliderValueAt(h.uv.x * PX_W));
   }
 
   /** Klick auf Chip oder Schaltfläche */
@@ -122,7 +142,7 @@ export class Pult {
     }
     if (hit.enabled === false) return;
     if (hit.id === 'auto') s.toggleAuto();
-    else if (hit.id === 'reset') { s.reset(); if (s.viewMode === 'unfold') s.turnFold(-1); }
+    else if (hit.id === 'reset') { s.reset(); if (s.viewMode === 'unfold') s.turnFold(-1); } // setzt auch die W-Verschiebung zurück
     else if (hit.id === 'proj') s.togglePerspective();
     else if (hit.id === 'clear') s.clearSelection();
   }
@@ -231,5 +251,40 @@ export class Pult {
       ctx.textAlign = 'center';
       ctx.fillText(b.label(), b.x + b.w / 2, b.y + b.h / 2 + 1);
     }
+    this.drawSlider(ctx, hover);
+  }
+
+  drawSlider(ctx, hover) {
+    const s = this.state;
+    const enabled = this.sliderEnabled();
+    const active = hover?.type === 'slider' || s.turning === 'shift';
+    const ty = SLIDER.y + 30;
+    const xOf = (v) => SLIDER.x + ((v - W_SHIFT_MIN) / (W_SHIFT_MAX - W_SHIFT_MIN)) * SLIDER.w;
+    ctx.globalAlpha = enabled ? 1 : 0.35;
+    ctx.textAlign = 'left';
+    richText(ctx, [{ t: t('slider.label'), c: UI.dim }], SLIDER.x - 16, SLIDER.y - 14, 'left', `600 22px ${FONT}`);
+    ctx.textAlign = 'right';
+    ctx.font = `700 24px ${FONT}`;
+    ctx.fillStyle = AXIS_CSS[3];
+    ctx.fillText(`w ${fmt(s.wShift, 1)}`, SLIDER.x + SLIDER.w + 16, SLIDER.y - 14);
+    // Schiene mit Teilstrichen je ganzer Einheit
+    ctx.strokeStyle = active && enabled ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(SLIDER.x, ty); ctx.lineTo(SLIDER.x + SLIDER.w, ty); ctx.stroke();
+    ctx.lineWidth = 3;
+    for (let v = Math.ceil(W_SHIFT_MIN); v <= W_SHIFT_MAX; v++) {
+      const x = xOf(v), hgt = v === 0 ? 14 : 8;
+      ctx.beginPath(); ctx.moveTo(x, ty - hgt); ctx.lineTo(x, ty + hgt); ctx.stroke();
+    }
+    // Griff
+    ctx.beginPath();
+    ctx.arc(xOf(s.wShift), ty, active && enabled ? 15 : 12, 0, Math.PI * 2);
+    ctx.fillStyle = AXIS_CSS[3];
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+    ctx.globalAlpha = 1;
   }
 }

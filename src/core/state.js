@@ -3,7 +3,7 @@
 
 import { identity4, rotatePlane, orthonormalize } from './math4d.js';
 import {
-  PLANES, AUTO_SPEED, PERSP_DIST, PERSP_MIN, PERSP_MAX, MAX_SELECTION, UNFOLD_SPEED,
+  PLANES, AUTO_SPEED, W_SHIFT_MIN, W_SHIFT_MAX, PERSP_DIST, PERSP_MIN, PERSP_MAX, MAX_SELECTION, UNFOLD_SPEED,
 } from '../config.js';
 import { SHAPE_BY_ID } from '../shapes/index.js';
 import { t } from '../i18n.js';
@@ -32,6 +32,8 @@ export class AppState {
 
   reset() {
     this.M = identity4();
+    this.wShift = 0;             // Verschiebung entlang W (nach der Drehung)
+    this.lastControl = null;     // 'rotate' | 'shift': was die Statuszeile erklärt
     this.knobAngles = new Array(PLANES.length).fill(0);
     this.activePlane = null;
     this.auto = false;
@@ -44,6 +46,13 @@ export class AppState {
     rotatePlane(this.M, a, b, delta);
     this.knobAngles[p] += delta;
     this.activePlane = p;
+    this.lastControl = 'rotate';
+    this.bump();
+  }
+
+  setWShift(v) {
+    this.wShift = Math.min(W_SHIFT_MAX, Math.max(W_SHIFT_MIN, v));
+    this.lastControl = 'shift';
     this.bump();
   }
 
